@@ -46,6 +46,19 @@ export { planFinderSample } from "./data/plan-finder-seed";
 export { encounterNoteSample } from "./data/encounter-note-seed";
 export { leadsSeed } from "./data/leads-seed";
 export { workOrderSeed } from "./data/work-order-seed";
+export { eventDeskSessions } from "./data/event-desk-seed";
+export { eventDeskJson, eventDeskSchema } from "./event-desk";
+
+export {
+  ATTENDEE_COLUMNS,
+  ATTENDEE_FIELDS,
+  ATTENDEE_QUERY_OPTIONS,
+  attendeeFromRow,
+  attendeeToRow,
+  isAttendeeField,
+  type Attendee,
+  type AttendeeField,
+} from "./attendees";
 
 export {
   recordCollections,
@@ -84,6 +97,7 @@ import { checkoutSchema } from "./checkout";
 import { clinicVisitSchema } from "./clinic-visit";
 import { encounterNoteSchema } from "./encounter-note";
 import { customerSatisfactionSchema } from "./customer-satisfaction";
+import { eventDeskSchema } from "./event-desk";
 import { leadsSchema } from "./leads";
 import { planFinderSchema } from "./plan-finder";
 import { workOrderSchema } from "./work-order";
@@ -97,6 +111,7 @@ export const schemaRegistry: Record<string, SchemaDefinition> = {
   [leadsSchema.id]: leadsSchema,
   [planFinderSchema.id]: planFinderSchema,
   [workOrderSchema.id]: workOrderSchema,
+  [eventDeskSchema.id]: eventDeskSchema,
 };
 
 export { getSurveyTests, getTestedSchemaIds } from "./tests";

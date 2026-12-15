@@ -1,8 +1,17 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { DatabaseSync } from "node:sqlite";
-import { recordCollections, schemaRegistry, type SurveyData, type SurveyJSON } from "@/schemas";
+import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+// Imported from its own file, never through the `@/schemas` barrel: client
+// components import the barrel, and the 2,000-row generator must not ship to them.
+import { attendeeSeed } from "@/schemas/data/event-desk-attendees-seed";
+import {
+  attendeeToRow,
+  recordCollections,
+  schemaRegistry,
+  type SurveyData,
+  type SurveyJSON,
+} from "@/schemas";
 
 /**
  * The one storage backend: every visitor's definitions, records and uploaded
@@ -35,8 +44,10 @@ export const TEMPLATE_UID = "00000000-0000-0000-0000-000000000000";
  * 2: the tables are the same, the stored definitions are not. The user became one
  * variable per field (`{user_firstName}`) where it was one object read by path,
  * and a personalized definition edited before that would render blanks.
+ *
+ * 3: the `attendees` table, the Event Desk's rows.
  */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /** One JSON value: a definition or a record, measured in UTF-8 bytes. */
 export const MAX_VALUE_BYTES = 1_048_576;
@@ -151,9 +162,20 @@ const TABLES = `
     bytes BLOB NOT NULL,
     created_at TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS attendees (
+    uid TEXT NOT NULL REFERENCES visitors(uid) ON DELETE CASCADE,
+    id TEXT NOT NULL,
+    name TEXT NOT NULL, company TEXT, email TEXT,
+    ticket TEXT NOT NULL, rsvp TEXT NOT NULL, diet TEXT,
+    table_no INTEGER, checked_in INTEGER NOT NULL DEFAULT 0, registered_on TEXT,
+    position INTEGER NOT NULL,
+    PRIMARY KEY (uid, id)
+  );
+  CREATE INDEX IF NOT EXISTS attendees_position ON attendees (uid, position);
 `;
 
 const DROP_TABLES = `
+  DROP TABLE IF EXISTS attendees;
   DROP TABLE IF EXISTS documents;
   DROP TABLE IF EXISTS data_records;
   DROP TABLE IF EXISTS definitions;
@@ -239,6 +261,14 @@ export class DemoStore {
           record.run(TEMPLATE_UID, collection.id, seed.id, JSON.stringify(seed.data), at);
         }
       }
+      // The Event Desk's attendees: a typed table, so its filters run as real SQL.
+      const attendee = this.db.prepare(
+        `INSERT INTO attendees (uid, id, name, company, email, ticket, rsvp, diet, table_no, checked_in, registered_on, position)
+         VALUES (:uid, :id, :name, :company, :email, :ticket, :rsvp, :diet, :table_no, :checked_in, :registered_on, :position)`,
+      );
+      attendeeSeed.forEach((seed, position) => {
+        attendee.run({ ...attendeeToRow(seed), uid: TEMPLATE_UID, position } as Record<string, SQLInputValue>);
+      });
     });
   }
 
@@ -269,6 +299,13 @@ export class DemoStore {
         "INSERT INTO data_records (uid, form_id, record_id, json, updated_at) SELECT ?, form_id, record_id, json, ? FROM data_records WHERE uid = ? ORDER BY rowid",
       )
       .run(uid, at, TEMPLATE_UID);
+    this.db
+      .prepare(
+        `INSERT INTO attendees (uid, id, name, company, email, ticket, rsvp, diet, table_no, checked_in, registered_on, position)
+         SELECT ?, id, name, company, email, ticket, rsvp, diet, table_no, checked_in, registered_on, position
+         FROM attendees WHERE uid = ?`,
+      )
+      .run(uid, TEMPLATE_UID);
   }
 
   /** Everything a visitor stored, in one statement: the rest cascades. */
@@ -289,14 +326,16 @@ export class DemoStore {
       .run(now(), uid);
   }
 
-  /** What a visitor stores, in bytes: both JSON tables and the documents. */
+  /** What a visitor stores, in bytes: both JSON tables, the documents and the attendees. */
   totalBytes(uid: string): number {
     const row = this.db
       .prepare(
         `SELECT
           (SELECT COALESCE(SUM(octet_length(json)), 0) FROM definitions WHERE uid = ?1) +
           (SELECT COALESCE(SUM(octet_length(json)), 0) FROM data_records WHERE uid = ?1) +
-          (SELECT COALESCE(SUM(length(bytes)), 0) FROM documents WHERE uid = ?1) AS total`,
+          (SELECT COALESCE(SUM(length(bytes)), 0) FROM documents WHERE uid = ?1) +
+          (SELECT COALESCE(SUM(octet_length(json_array(id, name, company, email, ticket, rsvp, diet, table_no, checked_in, registered_on))), 0)
+            FROM attendees WHERE uid = ?1) AS total`,
       )
       .get(uid) as { total: number };
     return Number(row.total);

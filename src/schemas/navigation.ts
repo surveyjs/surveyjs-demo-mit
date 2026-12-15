@@ -13,6 +13,7 @@
 export type NavId =
   | "leads"
   | "workOrders"
+  | "eventDesk"
   | "embeddedFeedback"
   | "embeddedChart"
   | "embeddedClinic"
@@ -64,6 +65,14 @@ export const navPages: readonly NavPage[] = [
     description: "Job sheets: a PDF, scan or photo into a record with AI.",
     schemaId: "work-order",
     finish: "save",
+  },
+  {
+    id: "eventDesk",
+    label: "Event Desk",
+    path: "/event-desk",
+    description: "Work with large lists from your database",
+    schemaId: "event-desk",
+    finish: "complete",
   },
   {
     id: "embeddedFeedback",
