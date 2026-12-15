@@ -42,6 +42,19 @@
       "link": null
     },
     {
+      "id": "eventDesk",
+      "name": "Event Desk",
+      "problem": "Work with large lists from your database",
+      "runUrl": {
+        "mit": "https://app-mit.demos.surveyjs.io/event-desk",
+        "full": "https://app.demos.surveyjs.io/event-desk"
+      },
+      "useCaseAnchor": "event-desk",
+      "ready": true,
+      "related": ["leads", "workOrders"],
+      "link": null
+    },
+    {
       "id": "embeddedFeedback",
       "name": "Feedback",
       "problem": "Collect feedback inside your product",

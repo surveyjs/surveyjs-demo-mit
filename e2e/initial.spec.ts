@@ -13,6 +13,7 @@ const surveyRoutes = [
   "/feedback",
   "/chart",
   "/clinic",
+  "/event-desk",
 ];
 const allRoutes = [
   "/",

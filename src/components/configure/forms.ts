@@ -3,6 +3,7 @@ import {
   clinicVisitSample,
   customerSatisfactionSample,
   encounterNoteSample,
+  eventDeskSessions,
   getSchemaDefinition,
   type SurveyData,
   type SurveyJSON,
@@ -101,6 +102,14 @@ export const FORMS: readonly FormEntry[] = [
     href: "/clinic",
     previewLabel: "View Result",
     embedded: true,
+  }),
+  form("event-desk", "event-desk.ts", {
+    label: "Event desk",
+    hint: "Attendees from a database, sessions in the form, filtered and sorted.",
+    prefill: eventDeskSessions,
+    href: "/event-desk",
+    previewLabel: "View Result",
+    embedded: false,
   }),
 ] as const;
 

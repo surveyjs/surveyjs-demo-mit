@@ -90,6 +90,11 @@ const PAGE_COPY: Partial<Record<NavId, PageCopy>> = {
       mit: "One form to view, edit and add job sheets: read a filled sheet from a PDF, scan or photo with AI, and keep a link to the original.",
     },
   },
+  eventDesk: {
+    title: "Event desk — attendees from your database",
+    description:
+      "2,000 attendees read page by page from a SQLite table into a form, with every search, filter and sort run on the server as SQL built by survey-core/query.",
+  },
   embeddedFeedback: {
     title: "Feedback — a survey in a product site",
     description:
