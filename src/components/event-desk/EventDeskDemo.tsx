@@ -100,10 +100,6 @@ export function EventDeskDemo({ schema }: { schema: SurveyJSON }) {
   return (
     <>
       <main className="mx-auto w-full max-w-[96rem] px-4 pt-6 pb-28 sm:px-6">
-        <p className="text-muted-foreground mb-3 text-sm">
-          Changes to attendees are saved as you make them. Sessions and the review are sent when you
-          press Send to venue.
-        </p>
         {error && (
           <div
             role="alert"
